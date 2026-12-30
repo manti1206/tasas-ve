@@ -128,6 +128,16 @@ test('calendarioBancario: listarFeriadosSudeban(2026) ordenado y completo', () =
   }
 })
 
+test('calculo: operadores Unicode (×, ÷, −)', () => {
+  const r1 = calcular('(300 $ + 120 €) ÷ 3', alias, enBolivares, nombre, simbolo)
+  assert.ok(r1)
+  approx(r1.valor.bs, (300 * 100 + 120 * 110) / 3)
+
+  const r2 = calcular('850 USDT × 1,16 − 50 $', alias, enBolivares, nombre, simbolo)
+  assert.ok(r2)
+  approx(r2.valor.bs, 850 * 120 * 1.16 - 50 * 100)
+})
+
 test('actualizacion: compararVersiones', () => {
   assert.equal(compararVersiones('1.0.2', '1.0.0'), 1)
   assert.equal(compararVersiones('v1.0.10', 'v1.0.2'), 1)

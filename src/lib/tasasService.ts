@@ -1,3 +1,4 @@
+import { Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { resolverDiaValorBcv, ymdCaracas } from './calendarioBancario'
 
@@ -157,6 +158,10 @@ async function ladoBinance(tradeType: 'SELL' | 'BUY', filas = 10): Promise<numbe
 }
 
 async function consultarBinanceUsdt(filas = 10): Promise<TasaItem> {
+  if (Platform.OS === 'web') {
+    throw new Error('Disponible en la app Android (en navegador usa tasa manual)')
+  }
+
   const [venta, compra] = await Promise.all([
     ladoBinance('SELL', filas).catch(() => null),
     ladoBinance('BUY', filas).catch(() => null),
