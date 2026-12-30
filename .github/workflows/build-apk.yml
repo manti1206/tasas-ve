@@ -1,0 +1,60 @@
+name: Compilar APK Android
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Generar tasas-ve.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Configurar Java (Temurin 17)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar tipos TypeScript
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas unitarias
+        run: npm test
+
+      - name: Generar proyecto nativo Android
+        env:
+          CI: '1'
+        run: npx expo prebuild --platform android
+
+      - name: Compilar APK Release
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Preparar archivo tasas-ve.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk tasas-ve.apk
+
+      - name: Subir APK descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: tasas-ve-apk
+          path: tasas-ve.apk
+          retention-days: 30
+          if-no-files-found: error

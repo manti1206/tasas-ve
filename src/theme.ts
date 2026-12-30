@@ -1,0 +1,18 @@
+export const colors = {
+  bg: '#0B0F17',
+  surface: '#141B26',
+  surfaceSubtle: '#1B2433',
+  border: '#263246',
+  ink: '#F8FAFC',
+  inkMuted: '#94A3B8',
+  inkFaint: '#64748B',
+  amber: '#F59E0B',
+  amberSoft: 'rgba(245, 158, 11, 0.14)',
+  amberText: '#FBBF24',
+  sky: '#38BDF8',
+  skySoft: 'rgba(56, 189, 248, 0.14)',
+  success: '#22C55E',
+  successSoft: 'rgba(34, 197, 94, 0.14)',
+  danger: '#EF4444',
+  dangerSoft: 'rgba(239, 68, 68, 0.14)',
+} as const
