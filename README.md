@@ -19,9 +19,10 @@ Este proyecto ya incluye `.github/workflows/build-apk.yml` para compilar `tasas-
    git remote add origin https://github.com/<TU-USUARIO>/tasas-ve.git
    git push -u origin main
    ```
-3. En tu repositorio de GitHub entra a la pestaña **Actions**.
-4. Abre la ejecución **Compilar APK Android** (cuando esté en verde) y baja el archivo **`tasas-ve-apk`** en la sección *Artifacts*.
-5. Descomprime el `.zip` para obtener **`tasas-ve.apk`**, pásalo a tu Android (por WhatsApp, Telegram o cable) y tócalo para instalar.
+3. En tu repositorio de GitHub entra a la pestaña **Actions** y espera a que **Compilar APK Android** termine en verde.
+4. Para bajar el **`.apk` directo (sin `.zip`)**, ve a la sección **Releases** en la columna derecha de tu repositorio y descarga **`tasas-ve.apk`**.
+   *(También queda disponible comprimido en `.zip` dentro de *Artifacts* en la ejecución de Actions).*
+5. Pasa **`tasas-ve.apk`** a tu Android (por WhatsApp, Telegram o cable) y tócalo para instalar.
 
 > **Nota al instalar en Android:** la primera vez, el teléfono pedirá permitir *"Instalar apps de orígenes desconocidos"* para el navegador o administrador de archivos desde el que abras el `.apk`.
 
