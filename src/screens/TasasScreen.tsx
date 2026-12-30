@@ -21,11 +21,14 @@ import {
   formatearNumeroVE,
   formatearTasa,
 } from '../lib/formato'
+import { formatearTamanoMB } from '../lib/actualizacion'
 import type { CodigoMonedaTasa } from '../lib/tasasService'
+import type { UseActualizacionResult } from '../hooks/useActualizacion'
 import type { UseTasasResult } from '../hooks/useTasas'
 
 interface TasasScreenProps {
   estado: UseTasasResult
+  actualizacion: UseActualizacionResult
   onIrSudeban: () => void
 }
 
@@ -53,7 +56,7 @@ const META: Record<
   },
 }
 
-export function TasasScreen({ estado, onIrSudeban }: TasasScreenProps) {
+export function TasasScreen({ estado, actualizacion, onIrSudeban }: TasasScreenProps) {
   const [editando, setEditando] = useState<CodigoMonedaTasa | null>(null)
   const [inputManual, setInputManual] = useState('')
   const [errorManual, setErrorManual] = useState<string | null>(null)
@@ -61,6 +64,7 @@ export function TasasScreen({ estado, onIrSudeban }: TasasScreenProps) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const infoDia = useMemo(() => resolverDiaValorBcv(new Date()), [])
+  const tamanoApk = formatearTamanoMB(actualizacion.info?.tamanoBytes)
 
   const usdVal = estado.valorActivo('USD')
   const eurVal = estado.valorActivo('EUR')
@@ -351,6 +355,45 @@ export function TasasScreen({ estado, onIrSudeban }: TasasScreenProps) {
             </View>
           </View>
         ) : null}
+
+        {/* Información y actualización de la aplicación */}
+        <View style={styles.appCard}>
+          <View style={styles.appCardTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.crossEyebrow}>APLICACIÓN</Text>
+              <Text style={styles.appTitle}>Tasas VE v{actualizacion.versionActual}</Text>
+            </View>
+            <Pressable
+              style={({ pressed }) => [styles.checkBtn, pressed && styles.pressed]}
+              onPress={() => void actualizacion.verificarAhora()}
+              disabled={actualizacion.buscando}
+            >
+              {actualizacion.buscando ? (
+                <ActivityIndicator size="small" color={colors.ink} />
+              ) : (
+                <>
+                  <Ionicons name="sync-outline" size={14} color={colors.ink} />
+                  <Text style={styles.checkBtnText}>Buscar actualización</Text>
+                </>
+              )}
+            </Pressable>
+          </View>
+
+          {actualizacion.info?.disponible ? (
+            <Pressable
+              style={({ pressed }) => [styles.downloadBtn, pressed && styles.pressed]}
+              onPress={() => void actualizacion.descargar()}
+            >
+              <Ionicons name="cloud-download-outline" size={16} color={colors.bg} />
+              <Text style={styles.downloadBtnText}>
+                Descargar v{actualizacion.info.versionRemota}
+                {tamanoApk ? ` (${tamanoApk})` : ''}
+              </Text>
+            </Pressable>
+          ) : actualizacion.mensaje ? (
+            <Text style={styles.appMsg}>{actualizacion.mensaje}</Text>
+          ) : null}
+        </View>
       </ScrollView>
 
       {/* Modal para tasa manual */}
@@ -734,5 +777,60 @@ const styles = StyleSheet.create({
     color: colors.bg,
     fontSize: 14,
     fontWeight: '800',
+  },
+  appCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    padding: 16,
+    gap: 10,
+  },
+  appCardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  appTitle: {
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: '700',
+    marginTop: -4,
+  },
+  checkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    minWidth: 138,
+    justifyContent: 'center',
+  },
+  checkBtnText: {
+    color: colors.ink,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  downloadBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    backgroundColor: colors.amber,
+    borderRadius: 10,
+    paddingVertical: 11,
+  },
+  downloadBtnText: {
+    color: colors.bg,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  appMsg: {
+    color: colors.inkMuted,
+    fontSize: 12,
   },
 })

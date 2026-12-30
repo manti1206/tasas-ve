@@ -29,6 +29,7 @@ const { MONEDAS_BASE, ErrorDeCuenta, calcular, crearAliasMonedas } = await impor
 const { listarFeriadosSudeban, resolverDiaValorBcv } = await import(
   '../src/lib/calendarioBancario.ts'
 )
+const { compararVersiones } = await import('../src/lib/actualizacion.ts')
 
 const alias = crearAliasMonedas()
 const enBolivares = new Map([
@@ -125,4 +126,12 @@ test('calendarioBancario: listarFeriadosSudeban(2026) ordenado y completo', () =
       assert.ok(lista[i - 1].fecha.localeCompare(lista[i].fecha) <= 0)
     }
   }
+})
+
+test('actualizacion: compararVersiones', () => {
+  assert.equal(compararVersiones('1.0.2', '1.0.0'), 1)
+  assert.equal(compararVersiones('v1.0.10', 'v1.0.2'), 1)
+  assert.equal(compararVersiones('1.0.2', '1.0.2'), 0)
+  assert.equal(compararVersiones('1.0.1', '1.0.2'), -1)
+  assert.equal(compararVersiones('2.0.0', '1.9.9'), 1)
 })

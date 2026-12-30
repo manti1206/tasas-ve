@@ -4,6 +4,8 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { Ionicons } from '@expo/vector-icons'
 import { colors } from './src/theme'
+import { formatearTamanoMB } from './src/lib/actualizacion'
+import { useActualizacion } from './src/hooks/useActualizacion'
 import { useTasas } from './src/hooks/useTasas'
 import { CalculadoraScreen } from './src/screens/CalculadoraScreen'
 import { TasasScreen } from './src/screens/TasasScreen'
@@ -40,6 +42,8 @@ const TABS: Array<{
 function MainApp() {
   const [tab, setTab] = useState<TabKey>('calculadora')
   const estado = useTasas()
+  const actualizacion = useActualizacion()
+  const tamanoApk = formatearTamanoMB(actualizacion.info?.tamanoBytes)
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -58,6 +62,36 @@ function MainApp() {
         </View>
       </View>
 
+      {/* Banner de actualización disponible */}
+      {actualizacion.info?.disponible && !actualizacion.descartado ? (
+        <View style={styles.updateBanner}>
+          <Ionicons name="cloud-download-outline" size={20} color={colors.amberText} />
+          <View style={styles.updateBannerText}>
+            <Text style={styles.updateBannerTitle}>
+              Nueva versión disponible (v{actualizacion.info.versionRemota})
+            </Text>
+            <Text style={styles.updateBannerSub}>
+              {tamanoApk
+                ? `${tamanoApk} · Toca para descargar e instalar`
+                : 'Toca para descargar e instalar'}
+            </Text>
+          </View>
+          <Pressable
+            style={({ pressed }) => [styles.updateBannerBtn, pressed && { opacity: 0.8 }]}
+            onPress={() => void actualizacion.descargar()}
+          >
+            <Text style={styles.updateBannerBtnText}>Descargar</Text>
+          </Pressable>
+          <Pressable
+            onPress={actualizacion.descartarBanner}
+            hitSlop={10}
+            accessibilityLabel="Cerrar aviso"
+          >
+            <Ionicons name="close" size={18} color={colors.inkMuted} />
+          </Pressable>
+        </View>
+      ) : null}
+
       {/* Contenido de la pestaña activa */}
       <View style={styles.body}>
         {tab === 'calculadora' ? (
@@ -68,7 +102,11 @@ function MainApp() {
           />
         ) : null}
         {tab === 'tasas' ? (
-          <TasasScreen estado={estado} onIrSudeban={() => setTab('sudeban')} />
+          <TasasScreen
+            estado={estado}
+            actualizacion={actualizacion}
+            onIrSudeban={() => setTab('sudeban')}
+          />
         ) : null}
         {tab === 'sudeban' ? <CalendarioSudebanScreen /> : null}
       </View>
@@ -148,6 +186,40 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
+  },
+  updateBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.amberSoft,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(245, 158, 11, 0.4)',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  updateBannerText: {
+    flex: 1,
+  },
+  updateBannerTitle: {
+    color: colors.amberText,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  updateBannerSub: {
+    color: colors.inkMuted,
+    fontSize: 11,
+    marginTop: 1,
+  },
+  updateBannerBtn: {
+    backgroundColor: colors.amber,
+    borderRadius: 8,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+  },
+  updateBannerBtnText: {
+    color: colors.bg,
+    fontSize: 12,
+    fontWeight: '800',
   },
   tabBar: {
     flexDirection: 'row',

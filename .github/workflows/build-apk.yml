@@ -39,6 +39,19 @@ jobs:
       - name: Ejecutar pruebas unitarias
         run: npm test
 
+      - name: Actualizar versión de compilación
+        run: |
+          node -e "
+            const fs = require('fs');
+            const cfg = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+            const run = Number(process.env.GITHUB_RUN_NUMBER) || 1;
+            cfg.expo.version = '1.0.' + run;
+            cfg.expo.android = cfg.expo.android || {};
+            cfg.expo.android.versionCode = run;
+            fs.writeFileSync('app.json', JSON.stringify(cfg, null, 2) + '\n');
+            console.log('Version configurada:', cfg.expo.version, 'versionCode:', cfg.expo.android.versionCode);
+          "
+
       - name: Generar proyecto nativo Android
         env:
           CI: '1'
