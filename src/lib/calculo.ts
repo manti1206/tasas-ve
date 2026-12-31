@@ -18,9 +18,10 @@ import { formatearNumeroVE } from './formato'
 
     dinero + dinero → dinero          300 $ + 50 €
     dinero × número → dinero          300 $ × 1,16      (el IVA)
+    dinero × dinero → dinero          10 $ × 2 €        (en la moneda izquierda)
     dinero ÷ número → dinero          (300 $ + 200 $) ÷ 2   (repartir)
+    número ÷ dinero → dinero          100 ÷ 5 $         (en la moneda derecha)
     dinero ÷ dinero → número          1.000 $ ÷ 800 $ = 1,25   (una proporción)
-    dinero × dinero → NO EXISTE
 
   UN NÚMERO SIN MONEDA
 
@@ -367,21 +368,25 @@ function evaluar(n: Nodo, enBolivares: Map<string, number>, nombre: (c: string) 
   }
 
   if (n.op === '*') {
-    const dim = a.dim + b.dim
-    if (dim > 1) {
-      throw new ErrorDeCuenta(
-        'No se puede multiplicar dinero por dinero. Para un porcentaje use un número suelto, como «× 1,16».',
-      )
+    if (a.dim === 1 && b.dim === 1) {
+      const monedaBase = a.moneda ?? b.moneda ?? 'VES'
+      const tasaBase = enBolivares.get(monedaBase) ?? 1
+      return { bs: (a.bs * b.bs) / tasaBase, dim: 1, moneda: monedaBase }
     }
+    const dim = a.dim + b.dim
     return { bs: a.bs * b.bs, dim, moneda: a.moneda ?? b.moneda }
   }
 
   if (b.bs === 0) throw new ErrorDeCuenta('No se puede dividir entre cero.')
 
-  const dim = a.dim - b.dim
-  if (dim < 0) {
-    throw new ErrorDeCuenta('No se puede dividir un número entre dinero.')
+  if (a.dim === 0 && b.dim === 1) {
+    const monedaBase = b.moneda ?? 'VES'
+    const tasaBase = enBolivares.get(monedaBase) ?? 1
+    const bEnMoneda = b.bs / tasaBase
+    return { bs: (a.bs / bEnMoneda) * tasaBase, dim: 1, moneda: monedaBase }
   }
+
+  const dim = a.dim - b.dim
   return { bs: a.bs / b.bs, dim, moneda: dim === 1 ? (a.moneda ?? b.moneda) : undefined }
 }
 

@@ -83,11 +83,24 @@ test('calculo: 300 $ + 50 asciende el número suelto a dólares', () => {
   approx(res.valor.bs, 350 * 100)
 })
 
+test('calculo: multiplicar dinero por dinero y dividir numero entre dinero', () => {
+  const m1 = calcular('10 $ * 2 $', alias, enBolivares, nombre, simbolo)
+  assert.ok(m1)
+  assert.equal(m1.valor.dim, 1)
+  approx(m1.valor.bs, 20 * 100)
+
+  const m2 = calcular('10 $ * 2 €', alias, enBolivares, nombre, simbolo)
+  assert.ok(m2)
+  assert.equal(m2.valor.dim, 1)
+  approx(m2.valor.bs, 22 * 100)
+
+  const d1 = calcular('100 / 5 $', alias, enBolivares, nombre, simbolo)
+  assert.ok(d1)
+  assert.equal(d1.valor.dim, 1)
+  approx(d1.valor.bs, 20 * 100)
+})
+
 test('calculo: errores dimensionales y de sintaxis', () => {
-  assert.throws(
-    () => calcular('10 $ * 2 €', alias, enBolivares, nombre, simbolo),
-    ErrorDeCuenta,
-  )
   assert.throws(
     () => calcular('10 $ / 0', alias, enBolivares, nombre, simbolo),
     ErrorDeCuenta,

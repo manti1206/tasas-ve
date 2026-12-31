@@ -60,6 +60,7 @@ export function CalculadoraScreen({
   const nombre = (c: string) => MONEDAS_BASE.find((m) => m.codigo === c)?.nombre ?? c
 
   const { salida, fallo } = useMemo((): { salida: Resultado | null; fallo: string | null } => {
+    const incompleta = /[+\-−*×/÷(]\s*$/.test(texto.trim())
     try {
       return {
         salida: calcular(texto, alias, estado.enBolivares, nombre, simbolo),
@@ -67,6 +68,7 @@ export function CalculadoraScreen({
       }
     } catch (e) {
       if (e instanceof ErrorDeCuenta) {
+        if (incompleta) return { salida: null, fallo: null }
         return { salida: null, fallo: e.message }
       }
       return { salida: null, fallo: 'No se pudo evaluar la cuenta.' }
